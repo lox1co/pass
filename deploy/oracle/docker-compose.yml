@@ -1,0 +1,38 @@
+name: pass-db
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pass_owner
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?}
+      POSTGRES_DB: ${DB_NAME:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-5432}:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pass_owner -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.24.1-p1
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PUBLIC_PORT:-6432}:6432"
+    volumes:
+      - ./certs/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./certs/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+      - ./certs/server.crt:/etc/pgbouncer/server.crt:ro
+      - ./certs/server.key:/etc/pgbouncer/server.key:ro
+
+volumes:
+  data:
