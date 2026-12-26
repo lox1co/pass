@@ -1,0 +1,1 @@
+CREATE DATABASE pass_test;

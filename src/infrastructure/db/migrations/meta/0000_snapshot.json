@@ -1,0 +1,1171 @@
+{
+  "id": "cab4bafc-cc46-45b0-b97e-846d50799e60",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.customers": {
+      "name": "customers",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "referral_code": {
+          "name": "referral_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qr_token": {
+          "name": "qr_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "privacy_accepted_at": {
+          "name": "privacy_accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "customers_tenant_created_idx": {
+          "name": "customers_tenant_created_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "customers_tenant_id_tenants_id_fk": {
+          "name": "customers_tenant_id_tenants_id_fk",
+          "tableFrom": "customers",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "customers_tenant_id_key": {
+          "name": "customers_tenant_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "id"
+          ]
+        },
+        "customers_tenant_phone_key": {
+          "name": "customers_tenant_phone_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "phone"
+          ]
+        },
+        "customers_tenant_referral_code_key": {
+          "name": "customers_tenant_referral_code_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "referral_code"
+          ]
+        },
+        "customers_tenant_qr_key": {
+          "name": "customers_tenant_qr_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "qr_token"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ledger_events": {
+      "name": "ledger_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigserial",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staff_id": {
+          "name": "staff_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delta": {
+          "name": "delta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "balance_after": {
+          "name": "balance_after",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "caused_by_event_id": {
+          "name": "caused_by_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "voids_event_id": {
+          "name": "voids_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reward": {
+          "name": "reward",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ledger_customer_idx": {
+          "name": "ledger_customer_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ledger_period_idx": {
+          "name": "ledger_period_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "occurred_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ledger_events_tenant_id_tenants_id_fk": {
+          "name": "ledger_events_tenant_id_tenants_id_fk",
+          "tableFrom": "ledger_events",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ledger_events_tenant_id_customer_id_customers_tenant_id_id_fk": {
+          "name": "ledger_events_tenant_id_customer_id_customers_tenant_id_id_fk",
+          "tableFrom": "ledger_events",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "tenant_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ledger_events_tenant_id_staff_id_staff_members_tenant_id_id_fk": {
+          "name": "ledger_events_tenant_id_staff_id_staff_members_tenant_id_id_fk",
+          "tableFrom": "ledger_events",
+          "tableTo": "staff_members",
+          "columnsFrom": [
+            "tenant_id",
+            "staff_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ledger_events_tenant_id_caused_by_event_id_ledger_events_tenant_id_id_fk": {
+          "name": "ledger_events_tenant_id_caused_by_event_id_ledger_events_tenant_id_id_fk",
+          "tableFrom": "ledger_events",
+          "tableTo": "ledger_events",
+          "columnsFrom": [
+            "tenant_id",
+            "caused_by_event_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ledger_events_tenant_id_voids_event_id_ledger_events_tenant_id_id_fk": {
+          "name": "ledger_events_tenant_id_voids_event_id_ledger_events_tenant_id_id_fk",
+          "tableFrom": "ledger_events",
+          "tableTo": "ledger_events",
+          "columnsFrom": [
+            "tenant_id",
+            "voids_event_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ledger_tenant_id_key": {
+          "name": "ledger_tenant_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "id"
+          ]
+        },
+        "ledger_tenant_idempotency_key": {
+          "name": "ledger_tenant_idempotency_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "idempotency_key"
+          ]
+        },
+        "ledger_tenant_voids_key": {
+          "name": "ledger_tenant_voids_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "voids_event_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ledger_balance_check": {
+          "name": "ledger_balance_check",
+          "value": "\"ledger_events\".\"balance_after\" >= 0"
+        },
+        "ledger_shape_check": {
+          "name": "ledger_shape_check",
+          "value": "CASE \"ledger_events\".\"type\"\n        WHEN 'STAMP_ADDED' THEN \"ledger_events\".\"delta\" = 1 AND \"ledger_events\".\"idempotency_key\" IS NOT NULL\n        WHEN 'REWARD_REDEEMED' THEN \"ledger_events\".\"delta\" < 0 AND \"ledger_events\".\"idempotency_key\" IS NOT NULL AND \"ledger_events\".\"reward\" IS NOT NULL\n        WHEN 'REFERRAL_BONUS' THEN \"ledger_events\".\"delta\" > 0 AND \"ledger_events\".\"caused_by_event_id\" IS NOT NULL\n        WHEN 'STAMP_VOIDED' THEN \"ledger_events\".\"delta\" = -1 AND \"ledger_events\".\"voids_event_id\" IS NOT NULL AND \"ledger_events\".\"reason\" IS NOT NULL\n        WHEN 'REFERRAL_BONUS_VOIDED' THEN \"ledger_events\".\"delta\" < 0 AND \"ledger_events\".\"voids_event_id\" IS NOT NULL\n        ELSE FALSE\n      END"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rate_limits": {
+      "name": "rate_limits",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reset_at": {
+          "name": "reset_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.recovery_tokens": {
+      "name": "recovery_tokens",
+      "schema": "",
+      "columns": {
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "recovery_tokens_tenant_id_tenants_id_fk": {
+          "name": "recovery_tokens_tenant_id_tenants_id_fk",
+          "tableFrom": "recovery_tokens",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "recovery_tokens_tenant_id_customer_id_customers_tenant_id_id_fk": {
+          "name": "recovery_tokens_tenant_id_customer_id_customers_tenant_id_id_fk",
+          "tableFrom": "recovery_tokens",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "tenant_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "recovery_tokens_tenant_id_customer_id_pk": {
+          "name": "recovery_tokens_tenant_id_customer_id_pk",
+          "columns": [
+            "tenant_id",
+            "customer_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "recovery_token_hash_key": {
+          "name": "recovery_token_hash_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.referrals": {
+      "name": "referrals",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "referrer_id": {
+          "name": "referrer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "invitee_id": {
+          "name": "invitee_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qualified_month": {
+          "name": "qualified_month",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "granted_stamps": {
+          "name": "granted_stamps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "qualified_by_event_id": {
+          "name": "qualified_by_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bonus_event_id": {
+          "name": "bonus_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "referrals_referrer_idx": {
+          "name": "referrals_referrer_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "referrer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "qualified_month",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "referrals_tenant_id_tenants_id_fk": {
+          "name": "referrals_tenant_id_tenants_id_fk",
+          "tableFrom": "referrals",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "referrals_tenant_id_referrer_id_customers_tenant_id_id_fk": {
+          "name": "referrals_tenant_id_referrer_id_customers_tenant_id_id_fk",
+          "tableFrom": "referrals",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "tenant_id",
+            "referrer_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "referrals_tenant_id_invitee_id_customers_tenant_id_id_fk": {
+          "name": "referrals_tenant_id_invitee_id_customers_tenant_id_id_fk",
+          "tableFrom": "referrals",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "tenant_id",
+            "invitee_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "referrals_tenant_id_qualified_by_event_id_ledger_events_tenant_id_id_fk": {
+          "name": "referrals_tenant_id_qualified_by_event_id_ledger_events_tenant_id_id_fk",
+          "tableFrom": "referrals",
+          "tableTo": "ledger_events",
+          "columnsFrom": [
+            "tenant_id",
+            "qualified_by_event_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "referrals_tenant_id_bonus_event_id_ledger_events_tenant_id_id_fk": {
+          "name": "referrals_tenant_id_bonus_event_id_ledger_events_tenant_id_id_fk",
+          "tableFrom": "referrals",
+          "tableTo": "ledger_events",
+          "columnsFrom": [
+            "tenant_id",
+            "bonus_event_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "referrals_tenant_invitee_key": {
+          "name": "referrals_tenant_invitee_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "invitee_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "referrals_self_check": {
+          "name": "referrals_self_check",
+          "value": "\"referrals\".\"referrer_id\" <> \"referrals\".\"invitee_id\""
+        },
+        "referrals_qualification_check": {
+          "name": "referrals_qualification_check",
+          "value": "num_nonnulls(\"referrals\".\"qualified_month\", \"referrals\".\"granted_stamps\", \"referrals\".\"qualified_by_event_id\") IN (0, 3)\n        AND COALESCE(\"referrals\".\"granted_stamps\", 0) >= 0\n        AND (\"referrals\".\"bonus_event_id\" IS NOT NULL) = (COALESCE(\"referrals\".\"granted_stamps\", 0) > 0)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sessions": {
+      "name": "sessions",
+      "schema": "",
+      "columns": {
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "staff_id": {
+          "name": "staff_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ttl_seconds": {
+          "name": "ttl_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sessions_expiry_idx": {
+          "name": "sessions_expiry_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessions_tenant_id_tenants_id_fk": {
+          "name": "sessions_tenant_id_tenants_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sessions_tenant_id_customer_id_customers_tenant_id_id_fk": {
+          "name": "sessions_tenant_id_customer_id_customers_tenant_id_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "tenant_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sessions_tenant_id_staff_id_staff_members_tenant_id_id_fk": {
+          "name": "sessions_tenant_id_staff_id_staff_members_tenant_id_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "staff_members",
+          "columnsFrom": [
+            "tenant_id",
+            "staff_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "sessions_subject_check": {
+          "name": "sessions_subject_check",
+          "value": "num_nonnulls(\"sessions\".\"customer_id\", \"sessions\".\"staff_id\") = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.staff_members": {
+      "name": "staff_members",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "staff_members_tenant_id_tenants_id_fk": {
+          "name": "staff_members_tenant_id_tenants_id_fk",
+          "tableFrom": "staff_members",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "staff_tenant_id_key": {
+          "name": "staff_tenant_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "id"
+          ]
+        },
+        "staff_tenant_email_key": {
+          "name": "staff_tenant_email_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tenant_id",
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "staff_role_check": {
+          "name": "staff_role_check",
+          "value": "\"staff_members\".\"role\" IN ('OWNER', 'STAFF')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.stamp_cards": {
+      "name": "stamp_cards",
+      "schema": "",
+      "columns": {
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "balance": {
+          "name": "balance",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "stamp_cards_tenant_id_tenants_id_fk": {
+          "name": "stamp_cards_tenant_id_tenants_id_fk",
+          "tableFrom": "stamp_cards",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "stamp_cards_tenant_id_customer_id_customers_tenant_id_id_fk": {
+          "name": "stamp_cards_tenant_id_customer_id_customers_tenant_id_id_fk",
+          "tableFrom": "stamp_cards",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "tenant_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "tenant_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "stamp_cards_tenant_id_customer_id_pk": {
+          "name": "stamp_cards_tenant_id_customer_id_pk",
+          "columns": [
+            "tenant_id",
+            "customer_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "stamp_cards_balance_check": {
+          "name": "stamp_cards_balance_check",
+          "value": "\"stamp_cards\".\"balance\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.tenants": {
+      "name": "tenants",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "primary_color": {
+          "name": "primary_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "logo_url": {
+          "name": "logo_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "country_code": {
+          "name": "country_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_zone": {
+          "name": "time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "privacy_contact": {
+          "name": "privacy_contact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "required_stamps": {
+          "name": "required_stamps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reward_type": {
+          "name": "reward_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reward_value": {
+          "name": "reward_value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stamp_cooldown_minutes": {
+          "name": "stamp_cooldown_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "referral_bonus_stamps": {
+          "name": "referral_bonus_stamps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monthly_referral_stamp_cap": {
+          "name": "monthly_referral_stamp_cap",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "regular_min_visits": {
+          "name": "regular_min_visits",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "regular_window_days": {
+          "name": "regular_window_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_session_days": {
+          "name": "customer_session_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staff_session_hours": {
+          "name": "staff_session_hours",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recovery_link_minutes": {
+          "name": "recovery_link_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tenants_slug_key": {
+          "name": "tenants_slug_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "tenants_required_stamps_check": {
+          "name": "tenants_required_stamps_check",
+          "value": "\"tenants\".\"required_stamps\" BETWEEN 1 AND 50"
+        },
+        "tenants_cooldown_check": {
+          "name": "tenants_cooldown_check",
+          "value": "\"tenants\".\"stamp_cooldown_minutes\" BETWEEN 0 AND 1440"
+        },
+        "tenants_bonus_check": {
+          "name": "tenants_bonus_check",
+          "value": "\"tenants\".\"referral_bonus_stamps\" BETWEEN 0 AND 20"
+        },
+        "tenants_cap_check": {
+          "name": "tenants_cap_check",
+          "value": "\"tenants\".\"monthly_referral_stamp_cap\" BETWEEN 0 AND 200"
+        },
+        "tenants_regular_visits_check": {
+          "name": "tenants_regular_visits_check",
+          "value": "\"tenants\".\"regular_min_visits\" BETWEEN 2 AND 60"
+        },
+        "tenants_regular_window_check": {
+          "name": "tenants_regular_window_check",
+          "value": "\"tenants\".\"regular_window_days\" BETWEEN 1 AND 365"
+        },
+        "tenants_customer_session_check": {
+          "name": "tenants_customer_session_check",
+          "value": "\"tenants\".\"customer_session_days\" BETWEEN 1 AND 365"
+        },
+        "tenants_staff_session_check": {
+          "name": "tenants_staff_session_check",
+          "value": "\"tenants\".\"staff_session_hours\" BETWEEN 1 AND 720"
+        },
+        "tenants_recovery_check": {
+          "name": "tenants_recovery_check",
+          "value": "\"tenants\".\"recovery_link_minutes\" BETWEEN 5 AND 60"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
