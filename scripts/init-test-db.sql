@@ -1,1 +1,2 @@
 CREATE DATABASE pass_test;
+CREATE DATABASE pass_e2e;
