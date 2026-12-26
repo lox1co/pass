@@ -17,7 +17,13 @@ export const poolConfig = ({ url, maxConnections, caCertificateBase64 }: Databas
   idleTimeoutMillis: 10_000,
   connectionTimeoutMillis: 10_000,
   ...(caCertificateBase64
-    ? { ssl: { ca: Buffer.from(caCertificateBase64, "base64").toString("utf8"), rejectUnauthorized: true } }
+    ? {
+        ssl: {
+          ca: Buffer.from(caCertificateBase64, "base64").toString("utf8"),
+          host: new URL(url).hostname,
+          rejectUnauthorized: true,
+        },
+      }
     : {}),
 });
 
