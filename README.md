@@ -71,70 +71,71 @@ ESLint impide las dependencias en sentido contrario. `app/` solo conecta rutas d
 - Al anular un sello también se retira el bono que generó, salvo que ya se haya gastado.
 - Cambiar una duración afecta a las sesiones y enlaces nuevos.
 
-## Desplegar: Vercel + Oracle
+## Desplegar en una VPS con Dokploy
 
-> El plan gratuito de Vercel es para uso personal y no comercial. Con negocios reales necesitas un plan de pago u otro alojamiento para la app.
+`docker-compose.dokploy.yml` levanta tres servicios:
 
-### 1. Base de datos en Oracle
-
-En una VPS con Docker y OpenSSL, copia `deploy/oracle` y ejecuta:
-
-```bash
-./setup.sh db.tudominio.com   # o la IP pública
-docker compose up -d --wait
-```
-
-`setup.sh` genera contraseñas y certificados, y muestra las dos variables para Vercel. Guárdalas en un lugar seguro. No subas `.env` ni `certs/`.
-
-Abre el puerto TCP **6432** en la Security List o el NSG de Oracle. Postgres (5432) solo escucha en la propia VPS: no lo abras. Vercel no ofrece IP fija en su plan gratuito, así que PgBouncer queda visible en internet, protegido por TLS obligatorio y una contraseña de 256 bits.
-
-### 2. Migraciones, desde tu ordenador
-
-```bash
-ssh -L 5434:localhost:5432 usuario@tu-vps
-```
-
-En otra terminal, con el valor `OWNER_PASSWORD` del `.env` de la VPS:
-
-```bash
-DATABASE_URL="postgres://pass_owner:OWNER_PASSWORD@localhost:5434/pass" npm run db:migrate
-```
-
-Repítelo antes de publicar cada versión que incluya migraciones. Usa la misma `DATABASE_URL` con `npm run tenant:create` y añade `APP_URL` para que muestre las direcciones correctas.
-
-### 3. App en Vercel
-
-Importa el repositorio, elige una región cercana a la de Oracle y define:
-
-| Variable | Valor |
+| Servicio | Función |
 |---|---|
-| `DATABASE_URL` | La que mostró `setup.sh`, sin añadir `sslmode` |
-| `DATABASE_CA_CERT_BASE64` | La que mostró `setup.sh` |
-| `DATABASE_POOL_MAX` | `3` |
-| `APP_URL` | `https://tu-app.vercel.app`, o tu dominio |
+| `pass-db` | Postgres, con sus datos en el volumen `pass-db-data`. No publica ningún puerto |
+| `migrate` | Aplica las migraciones y prepara el usuario de la app en cada despliegue, y termina |
+| `app` | Next.js en el puerto interno 3000. Arranca solo si `migrate` terminó bien |
 
-`APP_URL` forma parte de los QR: si cambias de dominio, vuelve a imprimir los carteles.
+### 1. Crear el servicio
 
-### 4. Copias de seguridad
+En Dokploy, crea un servicio **Compose** de tipo Docker Compose, conecta este repositorio y su rama, y pon como ruta del archivo `./docker-compose.dokploy.yml`.
 
-Programa `backup.sh` cada día con `crontab -e`:
+### 2. Variables
+
+Genera dos contraseñas distintas ejecutando dos veces `openssl rand -hex 32`. Usa ese formato: van dentro de una URL y otros símbolos la romperían. En la pestaña **Environment**:
 
 ```
-17 8 * * * /ruta/a/deploy/oracle/backup.sh
+DB_OWNER_PASSWORD=primera-contraseña
+DB_APP_PASSWORD=segunda-contraseña
+APP_URL=https://sellos.tudominio.com
 ```
 
-Conserva 14 días. Copia los archivos también fuera de la VPS: Oracle puede recuperar instancias gratuitas inactivas.
+- `APP_URL` debe coincidir con el dominio final, con `https://` y sin barra al final. Forma parte de los QR: si cambia, vuelve a imprimir los carteles.
+- `DB_OWNER_PASSWORD` se fija al crear la base. Cambiarla aquí después no la cambia en Postgres y `migrate` fallará.
+- `DB_APP_PASSWORD` sí puede cambiarse: se aplica en el siguiente despliegue.
+
+### 3. Dominio
+
+Apunta el DNS del dominio a la VPS. En la pestaña **Domains**, añade el dominio con servicio `app`, puerto `3000` y HTTPS activado. Dokploy configura el proxy al desplegar, así que pulsa **Deploy** después de cualquier cambio de dominio. La cámara de caja necesita HTTPS.
+
+En Oracle Cloud, abre los puertos 80 y 443 en la Security List o el NSG. No abras el de Postgres.
+
+### 4. Crear el primer negocio
+
+Abre la terminal del contenedor `app` en Dokploy y ejecuta:
 
 ```bash
-scp usuario@tu-vps:/ruta/a/deploy/oracle/backups/ARCHIVO.dump .
+node cli/create-tenant.mjs --slug mi-cafe --name "Mi Café" --owner-name "Ana" --owner-email ana@ejemplo.com
+```
+
+Muestra las direcciones y la contraseña inicial una sola vez.
+
+### 5. Copias de seguridad
+
+En la VPS, localiza el contenedor con `docker ps --filter name=pass-db` y usa su nombre:
+
+```bash
+docker exec CONTENEDOR pg_dump -U pass_owner -Fc pass > pass.dump
 ```
 
 Para restaurar en una base nueva:
 
 ```bash
-docker compose exec -T postgres createdb -U pass_owner restaurada
-docker compose exec -T postgres pg_restore -U pass_owner -d restaurada --exit-on-error < backups/ARCHIVO.dump
+docker exec CONTENEDOR createdb -U pass_owner restaurada
+docker exec -i CONTENEDOR pg_restore -U pass_owner -d restaurada --exit-on-error < pass.dump
 ```
+
+Programa la copia a diario y guarda los archivos también fuera de la VPS. Borrar el volumen `pass-db-data` borra todos los datos.
+
+### Notas
+
+- El despliegue compila la app en la VPS. Con 1 GB de RAM puede quedarse sin memoria: usa 2 GB o más, o añade swap.
+- Si pones un proxy delante, como Cloudflare, el límite de intentos puede agrupar a clientes distintos bajo una misma IP.
 
 ## Antes de usarlo con clientes reales
 

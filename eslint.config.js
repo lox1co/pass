@@ -19,7 +19,7 @@ const forbid = (...layers) => ({
 });
 
 export default tseslint.config(
-  { ignores: [".next/**", "node_modules/**", "next-env.d.ts", "playwright-report/**", "test-results/**"] },
+  { ignores: [".next/**", "dist/**", "node_modules/**", "next-env.d.ts", "playwright-report/**", "test-results/**"] },
   ...tseslint.configs.strict,
   {
     rules: {
